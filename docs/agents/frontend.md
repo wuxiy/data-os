@@ -1,6 +1,6 @@
 # 门户前端（prototype/）
 
-改 UI 前先读 [DESIGN.md](../../DESIGN.md)——视觉系统（色彩、字体、组件规则、Do/Don't），对「好不好看/和不和谐」类问题同样适用。组件基线见 DESIGN.md §18。
+改 UI 前先读 [DESIGN.md](../../DESIGN.md)，对「好不好看/和不和谐」类问题同样适用。**现行条款只有 §15（操作容器分工）、§16（业务语义）、§17 的信息架构、真实/演示边界与可访问性、§18（coss ui 组件基线）**；§1–§14 是历史归档，不要照做——包括标题仍像指令的 §9「Agent Prompt Guide」（v1 的侧栏、字体、圆角）与 §5 的「CSS Modules、不混用 Tailwind」。组件基线见 DESIGN.md §18。
 
 ## 技术栈（2026-11-24 起）
 
@@ -25,11 +25,11 @@ React 19 + TypeScript + Vite SPA；Tailwind 4（拆分导入、无 preflight，`
 
 - 批准基线是原型 v0.2（`docs/design/continew-review-20261116/`）的信息架构；视觉随 coss 组件自带样式（DESIGN.md §18）。
 - UI 不得向业务用户暴露 SeaTunnel / dbt / OpenMetadata 等引擎名（用「中心采集执行器」等业务称谓）；实例名走 `instanceServiceLabel` 等中文口径。
-- 演示数据是显式边界：`VITE_DATAOS_DEMO_MODE=true` 才展示，生产构建不得渲染演示数据；不可用/未接入显示真实空态，不补样例。
+- 演示数据边界：静态演示数据文件已随 FE7 退役，页面数据一律来自 API，不可用/未接入显示真实空态，不补样例。`VITE_DATAOS_DEMO_MODE=true` 只影响两处——壳横幅的「演示运行模式」标记、采集任务编辑器里的演示模板（FakeSource → Console）及其保存守卫；生产构建必须保持未设置。
 - 容器分工按 DESIGN.md §15：对象速览用右侧 Drawer、单步短输入用 Dialog、明确后果用 ConfirmDialog（AlertDialog，初始焦点在取消）、长任务用独立工作页、持续比较用常驻主从；脏数据退出先原位询问（`useDiscardGuard` + `DiscardPrompt`，取消按钮用 `DialogClose` / `DrawerClose` 让关闭请求经过守卫）。
 - Query 纪律：默认不自动重试/不聚焦重发；mutation `retry:false` 且一次意图一次调用（幂等键一次性）；页面级轮询只用 `refetchInterval`/受控 effect（接入运行 5s、AI 构建 2s×150、平台组件 30s）；切键即换缓存，旧响应不得覆盖新对象。
 - 浏览器标签标题随路由动态化（壳的路由 effect）；`index.html` 只提供首帧标题。
-- `qa/*.mjs` 是不变量锁：断言业务不变量而非语法，重构后把锁迁到新家（改断言指向），不要删断言。脚本必须从 `prototype/` 目录运行（内部按 `..` 解析路径）。`qa/mock-control-plane.mjs` 是合成契约替身（仅验收环境）；`qa/browser-smoke.mjs --serve [--flows fe2,…,fe6]` 跑 29 路由 × 3 宽度（1440 / 1280 / 800）矩阵、窄屏断点与业务流；`qa/api-down-smoke.mjs` 自行构建，跑同一份路由清单（`qa/routes.mjs`）的控制面不可达路径，不需要 mock；`qa/artifact-manifest.mjs` 带 `dist` 或 `--licenses` 产出 dist 哈希或依赖许可证清单；`qa/bundle-budget.mjs` 读 `dist/` 量首屏闭包与合计体积并卡上限，CI 在构建之后执行。`browser-smoke` 的通过行列出各段实际执行的断言数：没传 `--flows` 就不会有业务流，写错了也不会显示通过。
+- `qa/*.mjs` 是不变量锁：断言业务不变量而非语法，重构后把锁迁到新家（改断言指向），不要删断言。脚本必须从 `prototype/` 目录运行（内部按 `..` 解析路径）。`qa/mock-control-plane.mjs` 是合成契约替身（仅验收环境）；`qa/browser-smoke.mjs --serve [--flows fe2,…,fe6]` 跑 29 路由 × 3 宽度（1440 / 1280 / 800）矩阵、窄屏断点与业务流（`--base` 指向真实环境时加 `--settle <ms>` 放宽落定等待，默认 600ms 是本地 mock 口径）；`qa/api-down-smoke.mjs` 自行构建，跑同一份路由清单（`qa/routes.mjs`）的控制面不可达路径，不需要 mock；`qa/artifact-manifest.mjs` 带 `dist` 或 `--licenses` 产出 dist 哈希或依赖许可证清单；`qa/bundle-budget.mjs` 读 `dist/` 量首屏闭包与合计体积并卡上限，CI 在构建之后执行。`browser-smoke` 的通过行列出各段实际执行的断言数：没传 `--flows` 就不会有业务流，写错了也不会显示通过。
 - 跑业务流前重启 mock（它有状态），并且用 `set -o pipefail`（`| tail` 会吞掉非零退出码）。出前后对比截图时，路由截图在前、状态截图在后：状态截图脚本会改动 mock 数据。
 - **窄屏断点是 800px。** coss 的 `useIsMobile` 取 `max-md`，而 coss 自带断点表里的 `md` 是 800（不是 Tailwind 的 768）；800px 以下侧栏是抽屉。`browser-smoke` 的「窄屏断点」段锁着这条分界。
 - **体积有预算。** 首屏闭包 JS ≤ 235 KB、全部 JS ≤ 520 KB、CSS ≤ 34 KB（gzip）。手工分组的 chunk 只要被入口引用就整块进首屏，所以 `vite.config.ts` 的 `manualChunks` 只把首屏真正要用的库放进 `vendor`，Base UI 不手工分组；没被任何规则认领的依赖会被 Rollup 并进第一个引用它的手工分组，react 运行时因此要显式归入 `vendor`。往首屏加第三方库或改分组后必跑 `bundle-budget`，超了先看闭包里多了哪个 chunk。
@@ -48,10 +48,9 @@ node scripts/freeze-coss-snapshot.mjs      # 重新冻结；--verify 校验已�
 
 ## 命令
 
+本地必跑链（tsc → vitest → mock-audit → 交互 smoke → build → bundle-budget）以根 [AGENTS.md](../../AGENTS.md)「命令」为唯一来源。下面是前端特有的补充命令，都在 `prototype/` 下运行：
+
 ```bash
-cd prototype && npx tsc -b && npx vitest run \
-  && node qa/mock-audit.mjs && node qa/portal-interactions-smoke.mjs && npm run build
-node qa/bundle-budget.mjs                # 读上一步的 dist/，量首屏闭包与合计体积
 node scripts/freeze-coss-snapshot.mjs --verify
 # 浏览器验收（需本地 mock 控制面，Chrome）：
 cd prototype && node qa/mock-control-plane.mjs --port 18090 &   # 后台

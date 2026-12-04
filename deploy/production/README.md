@@ -18,7 +18,7 @@
 
 ## 构建制品
 
-在仓库根目录执行：
+在仓库根目录执行。控制面要求 JDK 21：`java -version` 不是 21 时先把 `JAVA_HOME` 指向 JDK 21，否则报「无效的目标发行版: 21」（写法见根 `AGENTS.md`「命令」）：
 
 ```bash
 mvn -B -f services/control-plane/pom.xml clean package
@@ -83,7 +83,7 @@ issuer 地址写入两处：`prototype/.env.production`（前端 discovery）与
 门户种子只覆盖**用户链**。六个服务 client（质量执行器推送 / AI Ready 构建 /
 问数 BFF / Data API 出站 / OM 摄取 / MPI 投影）由
 `deploy/scripts/keycloak-service-seed.sh` 建立——链路对照表与 env 键见
-[../deploy-auth-matrix.md](../deploy-auth-matrix.md) §二/§四：
+[docs/deploy-auth-matrix.md](../../docs/deploy-auth-matrix.md) §二/§四：
 
 ```bash
 KEYCLOAK_ADMIN_URL=http://localhost:8080 \

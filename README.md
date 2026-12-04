@@ -57,7 +57,7 @@ npm run dev
 
 ## 运行模式与演示数据
 
-门户默认真实模式：未设置 `VITE_DATAOS_DEMO_MODE` 时不渲染任何静态样例，未接入的页面显示待接入边界；控制面运行状态由 `GET /api/v1/system/status` 提供。
+门户默认真实模式：页面数据一律来自 API，不渲染任何静态样例，未接入的页面显示待接入边界；`VITE_DATAOS_DEMO_MODE=true` 只打开横幅的演示标记与采集任务编辑器里的演示模板，生产构建不设置。控制面运行状态由 `GET /api/v1/system/status` 提供。
 
 控制面运行环境默认按生产处理并关闭演示数据；开发/验收环境如需演示种子和 DEMO 执行器，应显式配置 `DATAOS_RUNTIME_ENV=development`、`DATAOS_SEED_DEMO=true` 和 `DATAOS_QUALITY_DEMO_ENABLED=true`。生产环境设置 `DATAOS_RUNTIME_ENV=production`，控制面启动时会阻断演示配置与历史 FakeSource 任务。详见 `docs/mock-production-readiness.md`。
 
@@ -81,7 +81,7 @@ npm run dev
 ## 文档地图
 
 - `CONTEXT.md`：领域词汇表（外部运行、通知发件箱、质量引擎、运行模式、患者主索引）——评审与设计讨论以其术语为准。
-- `AGENTS.md`：工程约定、测试命令与生产化批次纪律。
+- `AGENTS.md`：工程约定、测试命令（唯一来源）与生产化批次纪律。
 - `docs/medical-data-platform-blueprint.md`：平台架构蓝图——组件选型、数据分层、门户页面、部署档位、交付路线与安全合规。
 - `docs/technical-architecture.md`：技术架构实施基线——控制面模块、组件适配契约、数据与边缘架构、部署、降级和回滚。
 - `docs/implementation-plan.md`：20 周 MVP 实施计划——工作包、团队、里程碑、验收门槛、依赖和风险。
@@ -92,7 +92,7 @@ npm run dev
 - `docs/architecture/ai-ready-data.md`：AI Ready Data 架构方案 v1.0（G8 评审通过，已转为实施基线）；实施节奏见 `docs/ai-ready-iteration-plan-20260826.md`。
 - `docs/validation/`：各 Gate 的验收证据归档。
 - `deploy/dev/`：不含密钥的开发环境 Compose 覆盖；生产基线见 `deploy/production/README.md`。
-- `prototype/README.md`：门户路由与数据说明；`DESIGN.md`：门户视觉设计系统（现行 §18「coss ui 组件基线」；§15 操作容器分工、§17 信息架构与可访问性仍有效，其余历史章节已归档）。
+- `prototype/README.md`：门户路由与数据说明；`DESIGN.md`：门户视觉设计系统（现行 §18「coss ui 组件基线」；§15 操作容器分工、§16 业务语义、§17 信息架构与可访问性仍有效，§1–§14 为历史归档）。
 - `tasks/`：执行计划与结果复盘（`todo.md`）、经验教训（`lessons.md`）。
 
 ## 许可证

@@ -6,14 +6,7 @@
 
 ## 项目阶段与工作重心
 
-当前阶段：**生产化收口与功能迭代并行**（2026-09-03 经用户裁决自「线上内测与功能快速迭代」切换；依据与批次规划见 [docs/production-hardening-batch-plan-20260903.md](docs/production-hardening-batch-plan-20260903.md)）。核心职责：
-
-1. 快速开发整套系统工作流程；
-2. 打通基础功能与运行链路；
-3. 完善算法效果；
-4. 完善 ToB 端 API 接口；
-5. 把以上能力部署到线上内测环境；
-6. **按批次规划执行生产化收口**（H1–H5）。
+当前阶段：**生产化收口与功能迭代并行**（2026-09-03 经用户裁决自「线上内测与功能快速迭代」切换；依据与批次规划见 [docs/production-hardening-batch-plan-20260903.md](docs/production-hardening-batch-plan-20260903.md)）。核心职责：快速开发整套系统工作流程、打通基础功能与运行链路、完善算法效果、完善 ToB 端 API 接口、把以上能力部署到线上内测环境，并**按批次规划执行生产化收口**（H1–H5）。
 
 **纪律（同等约束级）：**
 
@@ -26,30 +19,33 @@
 
 ## 命令
 
-```bash
-# Java：默认 JDK 是 8，必须显式指 JDK 21，否则报「无效的目标发行版: 21」
-cd services/control-plane
-JAVA_HOME=$(/usr/libexec/java_home -v 21) mvn test
+测试与验收命令以本节为唯一来源，其他文档只指向这里。每条命令都从仓库根目录执行（括号是子 shell，不改变当前目录）：
 
-# mpi-service 同为 Java 21 / Maven（MPI 域术语见 CONTEXT.md「患者主索引」）
-cd services/mpi-service
-JAVA_HOME=$(/usr/libexec/java_home -v 21) mvn test
+```bash
+# Java（control-plane / mpi-service）：默认 JDK 是 8，必须显式指 JDK 21，否则报「无效的目标发行版: 21」
+(cd services/control-plane && JAVA_HOME=$(/usr/libexec/java_home -v 21) mvn test)
+(cd services/mpi-service && JAVA_HOME=$(/usr/libexec/java_home -v 21) mvn test)
 
 # Python：测试用项目内 .venv（pytest / pytest-asyncio / sqlalchemy / PyYAML）
-cd services/quality-runner && .venv/bin/python -m pytest tests/ -q
+(cd services/quality-runner && .venv/bin/python -m pytest tests/ -q)
 
 # ai-ready-service 与声明仓库共用 quality-runner 的 .venv（fastapi/httpx/PyYAML）
-cd services/ai-ready-service && ../quality-runner/.venv/bin/python -m pytest tests -q
+(cd services/ai-ready-service && ../quality-runner/.venv/bin/python -m pytest tests -q)
 
 # data-api（ToB 数据 API 网关）用自身 .venv（fastapi/httpx/pymysql/boto3）
-cd services/data-api && .venv/bin/python -m pytest tests -q
+(cd services/data-api && .venv/bin/python -m pytest tests -q)
 
-# 前端：所有命令在 prototype/ 下运行；qa 脚本必须从 prototype/ 目录运行（内部按 .. 解析）
+# 部署脚本契约：platformctl 运维事实，无外部依赖
+bash deploy/production/tests/platformctl-operational-facts-test.sh
+
+# 前端：在 prototype/ 下跑（qa 脚本内部按 .. 解析路径）
 # bundle-budget 读上一步 dist/ 卡首屏闭包与合计体积上限，与 CI 的硬门同款，本地链不可省
-cd prototype && npx tsc -b && npx vitest run \
+(cd prototype && npx tsc -b && npx vitest run \
   && node qa/mock-audit.mjs && node qa/portal-interactions-smoke.mjs && npm run build \
-  && node qa/bundle-budget.mjs
+  && node qa/bundle-budget.mjs)
 ```
+
+CI 的测试作业只覆盖 control-plane、quality-runner、门户与部署清单；**mpi-service / ai-ready-service / data-api 的测试没有 CI 作业**，上面的本地命令是唯一一道门，提交前必跑。
 
 ## 语言约定
 
@@ -63,5 +59,5 @@ cd prototype && npx tsc -b && npx vitest run \
 按需阅读：
 
 - [架构边界](docs/agents/architecture.md) — 唯一状态机、单一来源清单、仓储拆分；动 `run/` 或做跨栈抽象前必读
-- [后端服务](docs/agents/services.md) — 控制面、质量执行器与患者主索引的测试、跨服务契约与红线
+- [后端服务](docs/agents/services.md) — 控制面、质量执行器、患者主索引、AI Ready 评估引擎与数据 API 网关的测试注意点、跨服务契约与红线
 - [门户前端](docs/agents/frontend.md) — coss ui 组件层（`components/ui` 原样、`components/app` 自有件）、令牌桥与无 preflight 补丁、演示数据边界、qa 锁规则

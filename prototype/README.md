@@ -78,7 +78,7 @@ npm run preview
 
 ## mock 与真实运行模式
 
-交互原型不内置静态样例（演示数据文件已随 FE7 退役）。`VITE_DATAOS_DEMO_MODE=true` 只会打开运行状态横幅的「演示运行模式」标记，页面数据一律来自 API；视觉/交互演示建议配合合成契约替身：
+交互原型不内置静态样例（演示数据文件已随 FE7 退役），页面数据一律来自 API。`VITE_DATAOS_DEMO_MODE=true` 只影响两处：运行状态横幅的「演示运行模式」标记，以及采集任务编辑器里的演示模板（FakeSource → Console）；视觉/交互演示建议配合合成契约替身：
 
 ```bash
 node qa/mock-control-plane.mjs --port 18090 &   # 后台，从 prototype/ 目录运行

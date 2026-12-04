@@ -1,5 +1,14 @@
 # 下一阶段备忘（深度测试 / 安全 / 生产加固）
 
+## 2026-12-04 AGENTS.md 渐进式披露再审计 · 已完成（余两项候选）
+
+- **已完成**：对 08-18 `dbd9113` 的渐进式结构做再审计，四个矛盾/缺口经用户裁决均取推荐项并落盘：① 演示开关口径按代码事实调和——`VITE_DATAOS_DEMO_MODE` 只影响壳横幅的演示标记与采集任务编辑器的 FakeSource 演示模板，静态演示数据已随 FE7 退役（`frontend.md`、`CONTEXT.md`「运行模式」、`prototype/README.md`、`mock-production-readiness.md` 统一）；② 测试命令以根 `AGENTS.md`「命令」为唯一来源（`services.md`、`frontend.md` 的重复链删除，`mock-production-readiness.md` 里不带 JDK 21 的 `mvn` 命令改为指向根命令，生产 README 打包命令补 JDK 21 前置）；③ DESIGN.md 正文不动，现行条款（§15–§18）与归档范围（§1–§14）写明在 `frontend.md` 入口；④ 根命令清单补 platformctl 契约脚本，并注明 mpi-service / ai-ready-service / data-api 无 CI 作业。顺带纠正 `services.md` 租约键名（`stale-run-seconds` → `QUALITY_RUNNER_STALE_RUN_SECONDS`），`services.md` 补 AI Ready 引擎与数据 API 网关两节的文档指针，`frontend.md` 与 `browser-smoke.mjs` 头部用法块补 `--base` / `--settle` / `--flows`（脚本侧仅注释 3 行，行为不变）。
+- **验证**：根命令段的最终命令行从仓库根目录实跑——control-plane 344、mpi-service 63、data-api 59、platformctl 契约 PASS、门户全链（30 文件/125 项、双 qa、build、体积预算 220.0/489.4/29.7 KB）全绿；quality-runner 与 ai-ready-service 两条在本机以 127 失败，原因见下。`browser-smoke.mjs` 改后对 mock 实跑三种调用形式全过：默认 `--serve` 87 次路由检查 + 壳交互 5 + 窄屏断点 6（与 11-26 基线一致）、显式 `--base --routes --settle` 6 次路由检查、`--serve --flows fe2,fe5` 业务流各 5 项断言；跑完 `dist` 恢复为默认构建并与跑前逐字节一致。
+- **本机环境问题（非仓库缺陷，未处置）**：`services/quality-runner/.venv` 由 Homebrew python@3.13（3.13.12）创建，该解释器已被移除（`/usr/local/opt` 现仅 python@3.12 / python@3.14），`.venv/bin/python3.13` 悬空；ai-ready-service 共用该 venv，两服务测试命令在本机均不可用。HEAD 上两套测试在 /tmp 的 3.12 临时环境实测通过（53 / 74）。重建配方（等价形式已在 /tmp 用 uv 实测，原地重建未执行，待用户确认）：`cd services/quality-runner && rm -rf .venv && python3.12 -m venv .venv && uv pip install --python .venv/bin/python pytest==8.3.4 pytest-asyncio==0.25.3 PyYAML==6.0.2 SQLAlchemy==2.0.37 PyMySQL==1.1.1 boto3==1.36.20 httpx==0.28.1 pyjwt==2.14.0 cryptography==43.0.3 fastapi==0.141.1`。注意两点：`cryptography` 须钉 43.0.3（51.0.1 无 Intel macOS wheel，源码构建依赖 crates 镜像可达）；旧 venv 另含 dbt 栈（dbt-core 1.12.5 等），如需本地跑 dbt 要另装。
+- **候选（不排期）**：
+  - ① `runtimeMode.ts` 四个零消费者导出（`showStaticSamples`、`demoSnapshotAsOf`、`demoFlowSnapshotLabel`、`timestampPlaceholder`）与头注里的「静态演示记录」口径已无对应实现，可随下次前端改动清理。
+  - ② DESIGN.md §1–§14 历史章节是否迁到归档目录（现靠 `frontend.md` 入口的现行条款指引兜底）。
+
 ## 2026-11-26 dev 环境部署 coss ui 改造轮 · 已完成
 
 - **开发环境门户已更新为 coss ui 改造版**（`f8284f0` 静态包替换，56 文件 `64250eaf…`；镜像/容器/`.env` 不动，服务端仍为 `0.3.0-main-20261117`），回滚目录 `/root/data-os-dev-rollback-20261126-coss`；记录见 [dev 部署台账](validation/dev-deploy-20261126-coss.md)。三处 hash 一致；dev 真实 ID 矩阵 95 项断言过（唯一失败项为下述存量缺 h1）；`qa/bundle-budget` 与部署守卫全过。
@@ -263,3 +272,4 @@
 - 2026-11-25（三项裁决落地）：用户指示「完成这三项」。分支首次推送到 `origin`（未合并）；`5b3b375` 修执行器名直出；`9546c04` 八处主从列表选中项改用 coss `SidebarMenuButton`；`766753d` 断点实测为 800px、接受并加锁（路由矩阵 87 项 + 窄屏断点 6 项）；`f99bd38` 首屏闭包 JS 288 → 220 KB、命令面板按需加载、预算锁 `qa/bundle-budget.mjs` 并接入 CI。关闭候选 ①⑧ 与 11-24 的两条待裁决；全部 JS 合计 489 KB（`main` 353 KB）为功能成本，略高于优化前。
 - 2026-11-25（合并）：用户指示「合并到 main」。合并前按 CI 口径复核生产依赖审计（0 漏洞）与 `npm ci`；`feat/portal-coss-ui` 以合并提交并入 `main` 并推送。CI 只在推 `main` 时触发，体积预算检查（`qa/bundle-budget.mjs`）在这次首跑。
 - 2026-11-26（dev 部署 coss ui 改造轮）：用户指示部署 dev。仅静态包替换（`f8284f0`，56 文件），服务端不动；三处 hash 一致、部署守卫与体积预算全过、dev 真实 ID 矩阵 95 项断言过（唯一失败项为存量缺 h1 两页之一，dev 全源无活连接所致）。磁盘 95% 挂账销账（现 4%）。`browser-smoke` 新增 `--settle`（默认 600ms 不变，已验证 mock 模式无回归）。
+- 2026-12-04（AGENTS.md 渐进式披露再审计）：对 `dbd9113` 的渐进式结构再审计，四个矛盾/缺口经裁决均取推荐项并落盘（演示开关口径按代码事实统一、命令以根为唯一来源、DESIGN.md 现行条款指引写在 frontend.md 入口、根命令补 platformctl 契约与三服务无 CI 说明）；纠正 `services.md` 租约键名并补两服务文档指针，`browser-smoke.mjs` 头部用法注释补齐（12-02 审计遗留项全部关闭）。根命令最终形态实跑五项全绿；实抓本机 quality-runner `.venv` 悬空（Homebrew python@3.13 被移除），两服务测试命令本机 127，/tmp 3.12 环境实测 53/74 通过。新增候选两项见文首同日条目。

@@ -72,7 +72,7 @@
 
 ## 运行模式（Runtime Mode）
 
-门户的演示/真实呈现差异由运行模式模块（`prototype/src/data/runtimeMode.ts`）单一持有：构建期演示开关（`VITE_DATAOS_DEMO_MODE`）与后端报告的 DEMO 模式在此合一；静态样例可见性、演示（FakeSource）模板目录与守卫、快照文案全部由它派生，页面消费语义谓词而不散布布尔分支。生产路由表独立于演示数据（`data/routes.ts`）。
+门户的演示/真实呈现差异由运行模式模块（`prototype/src/data/runtimeMode.ts`）单一持有：构建期演示开关（`VITE_DATAOS_DEMO_MODE`）与后端报告的 DEMO 模式在此合一，页面消费语义谓词而不散布布尔分支。静态演示数据文件已随 FE7 退役，页面数据一律来自 API；演示开关只影响两处——壳横幅的「演示运行模式」标记、采集任务编辑器的演示（FakeSource）模板目录与保存守卫。生产路由表独立于演示数据（`data/routes.ts`）。
 
 ## 前置机边缘链路（Hospital Edge Relay）
 
