@@ -1,7 +1,10 @@
 FROM eclipse-temurin:21-jre-alpine
 
+# 基础 tag 只跟随 Alpine 大版本，busybox/openssl 的补丁级修复（CVE-2026-140044 / -107494 / -124709）
+# 要靠 apk 拿到，不会随新的基础镜像到来；在镜像内显式升级已安装的 OS 包，基础 tag 不再决定补丁水位。
 # MPI 服务以非 root 运行；wget 仅为容器健康检查保留，应用入口不使用 shell。
-RUN apk add --no-cache wget \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache wget \
     && addgroup -S dataos \
     && adduser -S -G dataos -h /app dataos
 

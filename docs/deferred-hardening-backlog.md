@@ -1,5 +1,13 @@
 # 下一阶段备忘（深度测试 / 安全 / 生产加固）
 
+## 2026-12-04 main CI 红：镜像系统层新增 9 个 HIGH · 已修
+
+- **现象**：推送 `05aa7d1`（纯文档加一行脚本注释）后 CI 运行 [47365139096](https://github.com/wuxiy/data-os/actions/runs/47365139096) 失败——「control-plane tests and image build」作业的 Trivy 步骤报 9 个 HIGH（CRITICAL 0）；测试、platformctl 契约、打包、镜像构建四步均过，其余作业全绿。11-26 的上一次运行（`c850cd1`）仍是绿的，属于这几天新发布的系统层通告。
+- **根因**：`services/control-plane/Dockerfile` 直接用 `eclipse-temurin:21-jre-alpine`，只有 `apk add wget`、没有系统包升级层；基础层 alpine 3.24.4 自带 busybox 1.37.0-r31、openssl 3.5.9-r1。9 项全部有修复版本：busybox / busybox-binsh / ssl_client 的 CVE-2026-140044（修复于 1.37.0-r32）；libcrypto3 / libssl3 / openssl 的 CVE-2026-107494（3.5.10-r0）与 CVE-2026-124709（3.5.9-r2）。`services/mpi-service` 的 Dockerfile 写法相同、同样暴露，但没有 CI 作业，从不被扫描。
+- **修复**（用户裁决：两个镜像都修）：两个 Dockerfile 在 `apk add` 前各加 `apk upgrade --no-cache`，与 quality-runner 11-16 的 `apt-get upgrade` 层同一做法——基础 tag 只跟随 Alpine 大版本，补丁级修复靠 apk 拿到。构建时系统包随 Alpine 仓库浮动升级，是已知取舍（基础 tag 本来就是浮动的）。
+- **验证**：本机用与 CI 同版本的 trivy（v0.70.0）只扫系统层（`--vuln-type os`，严重度与 `--ignore-unfixed` 同 CI）——修复前两个镜像各 9 个 HIGH，用仓库里的 Dockerfile 重建后各 0；镜像用户（dataos）、入口、健康检查不变，容器内 `wget`、`java -version` 正常。**本机没有扫依赖层**：trivy 的 Java 库约 964 MB，本机网络下不动。control-plane 的依赖层由 CI 覆盖；mpi-service 的依赖层仍无人扫描（既有 H5/T3 条目，未变）。
+- **环境留痕**：为做对照，本机 `eclipse-temurin:21-jre-alpine` 标签被拉到了当前上游版本（alpine 3.24.4）。
+
 ## 2026-12-04 AGENTS.md 渐进式披露再审计 · 已完成（余两项候选）
 
 - **已完成**：对 08-18 `dbd9113` 的渐进式结构做再审计，四个矛盾/缺口经用户裁决均取推荐项并落盘：① 演示开关口径按代码事实调和——`VITE_DATAOS_DEMO_MODE` 只影响壳横幅的演示标记与采集任务编辑器的 FakeSource 演示模板，静态演示数据已随 FE7 退役（`frontend.md`、`CONTEXT.md`「运行模式」、`prototype/README.md`、`mock-production-readiness.md` 统一）；② 测试命令以根 `AGENTS.md`「命令」为唯一来源（`services.md`、`frontend.md` 的重复链删除，`mock-production-readiness.md` 里不带 JDK 21 的 `mvn` 命令改为指向根命令，生产 README 打包命令补 JDK 21 前置）；③ DESIGN.md 正文不动，现行条款（§15–§18）与归档范围（§1–§14）写明在 `frontend.md` 入口；④ 根命令清单补 platformctl 契约脚本，并注明 mpi-service / ai-ready-service / data-api 无 CI 作业。顺带纠正 `services.md` 租约键名（`stale-run-seconds` → `QUALITY_RUNNER_STALE_RUN_SECONDS`），`services.md` 补 AI Ready 引擎与数据 API 网关两节的文档指针，`frontend.md` 与 `browser-smoke.mjs` 头部用法块补 `--base` / `--settle` / `--flows`（脚本侧仅注释 3 行，行为不变）。
@@ -273,3 +281,4 @@
 - 2026-11-25（合并）：用户指示「合并到 main」。合并前按 CI 口径复核生产依赖审计（0 漏洞）与 `npm ci`；`feat/portal-coss-ui` 以合并提交并入 `main` 并推送。CI 只在推 `main` 时触发，体积预算检查（`qa/bundle-budget.mjs`）在这次首跑。
 - 2026-11-26（dev 部署 coss ui 改造轮）：用户指示部署 dev。仅静态包替换（`f8284f0`，56 文件），服务端不动；三处 hash 一致、部署守卫与体积预算全过、dev 真实 ID 矩阵 95 项断言过（唯一失败项为存量缺 h1 两页之一，dev 全源无活连接所致）。磁盘 95% 挂账销账（现 4%）。`browser-smoke` 新增 `--settle`（默认 600ms 不变，已验证 mock 模式无回归）。
 - 2026-12-04（AGENTS.md 渐进式披露再审计）：对 `dbd9113` 的渐进式结构再审计，四个矛盾/缺口经裁决均取推荐项并落盘（演示开关口径按代码事实统一、命令以根为唯一来源、DESIGN.md 现行条款指引写在 frontend.md 入口、根命令补 platformctl 契约与三服务无 CI 说明）；纠正 `services.md` 租约键名并补两服务文档指针，`browser-smoke.mjs` 头部用法注释补齐（12-02 审计遗留项全部关闭）。根命令最终形态实跑五项全绿；实抓本机 quality-runner `.venv` 悬空（Homebrew python@3.13 被移除），两服务测试命令本机 127，/tmp 3.12 环境实测 53/74 通过。新增候选两项见文首同日条目。
+- 2026-12-04（镜像系统层 CVE · 已修）：推送后 CI 运行 47365139096 因 Trivy 新报 9 个 HIGH 失败（alpine 3.24.4 的 busybox / openssl），与推送内容无关；经用户裁决两个镜像都修——control-plane 与 mpi-service 的 Dockerfile 加 `apk upgrade --no-cache` 层，本机同版本 trivy 系统层实测 9 → 0。详见文首同日条目。

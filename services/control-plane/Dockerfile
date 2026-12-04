@@ -1,8 +1,13 @@
 FROM eclipse-temurin:21-jre-alpine
 
+# The base tag only tracks Alpine releases, so patch-level busybox/openssl fixes
+# (CVE-2026-140044, -107494, -124709) arrive through apk rather than through a new
+# base image. Upgrade the installed OS packages explicitly so the base tag no
+# longer decides the patch level; CI fails the image on fixable HIGH/CRITICAL CVEs.
 # The control plane never needs to run as root.  wget is kept in the image only
 # for the Docker health check; no shell is used by the application entrypoint.
-RUN apk add --no-cache wget \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache wget \
     && addgroup -S dataos \
     && adduser -S -G dataos -h /app dataos
 
