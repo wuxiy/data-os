@@ -8,6 +8,9 @@
  *   node qa/browser-smoke.mjs --serve         # 自行启动 vite preview
  *   node qa/browser-smoke.mjs --shots /tmp/x  # 保存截图
  *   node qa/browser-smoke.mjs --routes /,/ingestion
+ *   node qa/browser-smoke.mjs --serve --flows fe2,fe5   # 加跑业务流（fe2…fe6，all 为全部；不传不跑）
+ *   node qa/browser-smoke.mjs --base https://<门户地址> --routes <路由清单> --settle 2500
+ *                                              # 指向真实环境：跨网络时放宽 main 出现后的落定等待（默认 600ms 是本地 mock 口径）
  *
  * 浏览器：优先使用系统 Chrome（channel=chrome），缺失时回退到 Playwright 自带
  * chromium（需 `npx playwright install chromium`）。不依赖操作者临时缓存。
