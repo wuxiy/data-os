@@ -1,6 +1,6 @@
 .DS_Store
 .idea/
-prototype/node_modules/
+node_modules/
 prototype/dist/
 prototype/*.tsbuildinfo
 prototype/.env*

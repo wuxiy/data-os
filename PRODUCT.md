@@ -24,7 +24,7 @@ web
 - 数据治理是一等业务界面，覆盖驾驶舱、标准、映射、质量、血缘与影响、数据合同。
 - 演示数据须显式标注；接口不可用不能用业务样例回填。
 - 复检登记、执行完成和业务结论分开；人工认证不能由演示状态替代。
-- 2026-11-16 用户指定下一轮前端目标栈：React 19、TypeScript、Vite、shadcn/ui、Tailwind 4、TanStack。原型 v0.2 与操作容器分工已通过审核；[实施计划](docs/frontend-stack-migration-plan-20261116.md)待用户审核，正式迁移尚未启动。
+- 门户技术栈已迁移为 React 19、TypeScript、Vite、TanStack，组件层为 coss ui（2026-11-24）；操作容器分工见 DESIGN.md §15。
 
 ## Brand Commitments
 
@@ -32,7 +32,7 @@ web
 
 ## Evidence on Hand
 
-现有门户位于 `prototype/`，业务词汇与边界位于 `CONTEXT.md`、`tasks/lessons.md`。审核原型使用合成样例，不证明真实院内业务链已经验收。
+现有门户位于 `prototype/`，业务词汇位于 `CONTEXT.md`。审核原型使用合成样例，不证明真实院内业务链已经验收。
 
 ## Accessibility & Inclusion
 

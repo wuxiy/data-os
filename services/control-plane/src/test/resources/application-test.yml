@@ -1,5 +1,7 @@
 spring:
   datasource:
+    # 集成测试跑在 H2（PostgreSQL 兼容模式）+ Flyway 上：近似而非等价。
+    # 方言敏感的语句（ON CONFLICT、DOUBLE PRECISION 等）在这里通过后，仍应在真实 PostgreSQL 上复核。
     url: jdbc:h2:mem:dataos;MODE=PostgreSQL
     username: sa
     password:

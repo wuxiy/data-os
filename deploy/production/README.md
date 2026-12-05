@@ -18,7 +18,7 @@
 
 ## 构建制品
 
-在仓库根目录执行。控制面要求 JDK 21：`java -version` 不是 21 时先把 `JAVA_HOME` 指向 JDK 21，否则报「无效的目标发行版: 21」（写法见根 `AGENTS.md`「命令」）：
+在仓库根目录执行。控制面要求 JDK 21：`java -version` 不是 21 时先把 `JAVA_HOME` 指向 JDK 21，否则报「无效的目标发行版: 21」（`scripts/verify.sh control-plane` 会自动解析 JDK 21）：
 
 ```bash
 mvn -B -f services/control-plane/pom.xml clean package

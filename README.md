@@ -53,7 +53,7 @@ npm install
 npm run dev
 ```
 
-完整开发环境（Compose 覆盖、组件端口与账号）见 `deploy/dev/README.md`；各子工程的测试命令见 `AGENTS.md`；生产部署基线见 `deploy/production/README.md`。生产构建与路由回退要求见 `prototype/README.md`。
+完整开发环境（Compose 覆盖、组件端口与账号）见 `deploy/dev/README.md`；各子工程的测试命令见 `scripts/verify.sh`；生产部署基线见 `deploy/production/README.md`。生产构建与路由回退要求见 `prototype/README.md`。
 
 ## 运行模式与演示数据
 
@@ -67,7 +67,7 @@ npm run dev
 
 配置缺口不会被伪装成成功：未配置 OpenMetadata 时资产/血缘端点为 503；质量执行器地址或通知 Webhook 未配置时，运行状态接口返回告警而不是「已执行 / 已送达」。
 
-动 `controlplane/run/` 或做跨栈抽象前，先读 `docs/agents/architecture.md`（单一来源清单与判断规则）与 `CONTEXT.md`（领域词汇表）。
+架构边界的单一来源规则由测试锁定（控制面 `ArchitectureBoundaryTest`、quality-runner `test_architecture_boundaries.py`），领域术语以 `CONTEXT.md` 为准。
 
 ## 项目现状
 
@@ -81,19 +81,19 @@ npm run dev
 ## 文档地图
 
 - `CONTEXT.md`：领域词汇表（外部运行、通知发件箱、质量引擎、运行模式、患者主索引）——评审与设计讨论以其术语为准。
-- `AGENTS.md`：工程约定、测试命令（唯一来源）与生产化批次纪律。
+- `AGENTS.md`：工程约定、验证入口与生产化批次纪律；测试与验收命令的唯一来源是 `scripts/verify.sh`。
 - `docs/medical-data-platform-blueprint.md`：平台架构蓝图——组件选型、数据分层、门户页面、部署档位、交付路线与安全合规。
 - `docs/technical-architecture.md`：技术架构实施基线——控制面模块、组件适配契约、数据与边缘架构、部署、降级和回滚。
 - `docs/implementation-plan.md`：20 周 MVP 实施计划——工作包、团队、里程碑、验收门槛、依赖和风险。
-- `docs/agents/`：按需阅读的工程边界（架构边界、后端服务、门户前端）。
+- 工程知识放在它被用到的地方：架构边界见 `ArchitectureBoundaryTest` / `test_architecture_boundaries.py`，门户组件用法见 `prototype/qa/agent-invariants.mjs`，各 qa 与验证脚本的头注写明自己的用法与由来。
 - `docs/quality-runner.md`：质量执行器跨服务契约（批次号 / 幂等键 / 租约协同）。
 - `docs/mock-production-readiness.md`：mock/真实运行模式边界、落地使用方式与验收清单。
 - `docs/environment-access-reference.md`：开发环境主机、访问入口、组件账号角色及密码/Token 的受保护查询位置（脱敏，不提交秘密值）。
 - `docs/architecture/ai-ready-data.md`：AI Ready Data 架构方案 v1.0（G8 评审通过，已转为实施基线）；实施节奏见 `docs/ai-ready-iteration-plan-20260826.md`。
 - `docs/validation/`：各 Gate 的验收证据归档。
 - `deploy/dev/`：不含密钥的开发环境 Compose 覆盖；生产基线见 `deploy/production/README.md`。
-- `prototype/README.md`：门户路由与数据说明；`DESIGN.md`：门户视觉设计系统（现行 §18「coss ui 组件基线」；§15 操作容器分工、§16 业务语义、§17 信息架构与可访问性仍有效，§1–§14 为历史归档）。
-- `tasks/`：执行计划与结果复盘（`todo.md`）、经验教训（`lessons.md`）。
+- `prototype/README.md`：门户路由与数据说明；`DESIGN.md`：门户设计约定（只含现行条款：操作容器分工、业务语义、信息架构与可访问性、coss ui 组件基线；历史方案在 `docs/design/archive/`）。
+- `tasks/`：2026-08 的执行计划与复盘存档（`todo.md`、`lessons.md`），是历史记录而非现行约定；现行约定见 `AGENTS.md`。
 
 ## 许可证
 

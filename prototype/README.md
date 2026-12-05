@@ -25,7 +25,7 @@ npm run preview
 - `src/styles/tokens.css`：仍是唯一主题来源。品牌色板与离线字体经文件末尾的令牌桥映射到 coss 语义令牌；项目不导入 Tailwind preflight，base 层补齐了 coss 实际依赖的子集。
 - 新增依赖：`@daypicker/react`（coss Calendar）、`@tanstack/react-store`（由传递依赖转为直接依赖）。
 
-约定、coss 的已知契约与升级步骤见 [`docs/agents/frontend.md`](../docs/agents/frontend.md)，组件基线见 [DESIGN.md §18](../DESIGN.md)，改造记录见 [`docs/validation/portal-coss-ui-20261123.md`](../docs/validation/portal-coss-ui-20261123.md)。
+组件基线见 [DESIGN.md §18](../DESIGN.md)；coss 用法的硬性约定（源码原样、`Select` 必传 `items` 且回调处理 null、列助手走 `listColumnHelper` 等）由 `qa/agent-invariants.mjs` 锁定，改造记录见 [`docs/validation/portal-coss-ui-20261123.md`](../docs/validation/portal-coss-ui-20261123.md)。
 
 ## 核心路由
 

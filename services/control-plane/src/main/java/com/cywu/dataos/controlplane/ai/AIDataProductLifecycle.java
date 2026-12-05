@@ -17,8 +17,7 @@ import java.util.Set;
  *   显式撤下服务，经既有审批链 CERTIFIED → SERVING 回上架；逆向流转仅此一条）
  * </pre>
  *
- * <p>本 enum 是状态词汇与流转规则的唯一来源（参考
- * {@code docs/agents/architecture.md}「单一来源清单」）：仓储、API、
+ * <p>本 enum 是状态词汇与流转规则的唯一来源：仓储、API、
  * 前端一律引用此处，不得散落裸状态字符串或复制第二份流转表。</p>
  */
 public enum AIDataProductLifecycle {

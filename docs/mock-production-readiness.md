@@ -77,7 +77,7 @@ curl -fsS http://127.0.0.1:18081/api/v1/system/status
 
 - `npm run qa:mock`：确认既有路由均注册、迁移页读真实 API、治理 fallback 已移除、运行模式开关由 runtimeMode 单一持有。
 - `npm run build`：验证真实模式生产构建。
-- 控制面测试命令见根 `AGENTS.md`「命令」（须显式指 JDK 21）：验证控制面契约、质量执行器和运行状态接口。
+- 控制面测试用 `scripts/verify.sh control-plane`（自动解析 JDK 21）：验证控制面契约、质量执行器和运行状态接口。
 - 浏览器验证真实模式页面不会出现样例问题；演示模式页面显示“演示模式”标记。
 
 ## 仍需真实依赖才能进入正式验收的能力

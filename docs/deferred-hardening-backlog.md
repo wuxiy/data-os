@@ -1,5 +1,17 @@
 # 下一阶段备忘（深度测试 / 安全 / 生产加固）
 
+## 2026-12-05 智能体指令文本审计 + 盲法消融 · 已完成
+
+- **做法**：盘点仓库里面向智能体的文本 → 能强制执行的规则转成脚本、检查、测试与 CI → 运行前预登记精简规则（SHA-256 `de51901e…`）→ 18 次隔离运行 → 按预登记规则删减。评分卡、泄露审计与预登记原文见 [docs/validation/agent-text-ablation-20261205.md](validation/agent-text-ablation-20261205.md)。
+- **结论**：三个单元都未过「中位数高出 2 分」的门槛——完整的当前指令（A）对领域条件（B）为 −1.62，前端领域文档对最简根 +1.75，后端领域文档 +0.25。A 条件 6 次运行没有一次打开 `CONTEXT.md` 或 `docs/agents/*`；后端 9 次运行的自动化结果完全相同。事后对照显示前端单元的判定不稳健（只做标签重评时 +4.50、全部修正时 +0.75），后端两个单元在四种口径下都不过线；这个规模只能排除约 5 分以上的收益。
+- **落地**：`AGENTS.md` 4,562 → 1,038 B；`docs/agents/` 三份（14,963 B）删除；`DESIGN.md` 23,742 → 6,941 B，§1–§14 与被取代的 §17 视觉条款进 `docs/design/archive/`（下节候选 ② 销账），仍有效的业务语义并入 §16；`CONTEXT.md` 保留为词汇表，根文件不再要求先读。指向「AGENTS.md「命令」」的文档改指 `scripts/verify.sh`。
+- **机制承接**：`scripts/verify.sh`（7 目标 13 检查，自行解析 JDK 21）与契约测试 `scripts/tests/verify-script-test.sh`；`prototype/qa/agent-invariants.mjs`（coss 快照、退役三态机零引用、`listColumnHelper`、`Select` 的 `items` 与 null 处理、`FieldError` children、`no-underline`、QueryClient 默认）；`ArchitectureBoundaryTest`（8 条）与 quality-runner `test_architecture_boundaries.py`；「H2 近似而非 PostgreSQL」移到 `application-test.yml` 数据源处；CI 新增 mpi-service / ai-ready-service / data-api 三个测试作业与两个检查步骤——12-04 记的「三个服务没有 CI 作业」自此不再成立。
+- **验证**：control-plane 352、mpi-service 63、quality-runner 54、ai-ready-service 74、data-api 59 全绿；门户全链（类型检查、30 文件/125 项、三把 qa 锁、生产构建、体积预算 220.0/489.4/29.7 KB）与 platformctl 契约、verify 脚本契约通过。CI 的新作业要推送后才第一次真实运行（Python 依赖清单已按 CI 逐字命令在本机临时环境验证）。`agent-invariants` 的新增检查做过变异实测（去掉一处 `?? ''` 即报错；`tsc` 不拦自闭合的 `<FieldError />`，故该检查不冗余）。
+- **实验里的副作用值得记账**：3 次运行把 `tasks/todo.md` 当成活的工作日志写入本次改动的计划/复盘，其中一次整文件覆盖（删 1,114 行）。这发生在一次性导出的仓库里，没有波及本仓库，但说明根目录那四件 2026-08 的 Kiro 历史日志对智能体是陷阱；根 README 已把 `tasks/` 标为历史记录，`.gitignore` 的 `node_modules/` 改为匹配任意层级（有执行模型在仓库根直接跑测试）。
+- **待裁决**：
+  - ① `tasks/todo.md`、`tasks/lessons.md`、`notes.md`、`task_plan.md`（约 172 KB，2026-08 的计划与笔记）是否移出仓库根。建议移出：不被任何现行约定引用。
+  - ② `frontend.md` 已按预登记规则删除。实验装置里留了一份 4.5 KB 的精简稿草稿（去掉已机制化与复述代码的语句），未经测试、未入库；鉴于前端单元的判定在噪声之内，若想保留前端领域文档，应以它为候选单独做一次对照。
+
 ## 2026-12-04 main CI 红：镜像系统层新增 9 个 HIGH · 已修
 
 - **现象**：推送 `05aa7d1`（纯文档加一行脚本注释）后 CI 运行 [47365139096](https://github.com/wuxiy/data-os/actions/runs/47365139096) 失败——「control-plane tests and image build」作业的 Trivy 步骤报 9 个 HIGH（CRITICAL 0）；测试、platformctl 契约、打包、镜像构建四步均过，其余作业全绿。11-26 的上一次运行（`c850cd1`）仍是绿的，属于这几天新发布的系统层通告。
@@ -15,7 +27,7 @@
 - **本机环境问题（非仓库缺陷，未处置）**：`services/quality-runner/.venv` 由 Homebrew python@3.13（3.13.12）创建，该解释器已被移除（`/usr/local/opt` 现仅 python@3.12 / python@3.14），`.venv/bin/python3.13` 悬空；ai-ready-service 共用该 venv，两服务测试命令在本机均不可用。HEAD 上两套测试在 /tmp 的 3.12 临时环境实测通过（53 / 74）。重建配方（等价形式已在 /tmp 用 uv 实测，原地重建未执行，待用户确认）：`cd services/quality-runner && rm -rf .venv && python3.12 -m venv .venv && uv pip install --python .venv/bin/python pytest==8.3.4 pytest-asyncio==0.25.3 PyYAML==6.0.2 SQLAlchemy==2.0.37 PyMySQL==1.1.1 boto3==1.36.20 httpx==0.28.1 pyjwt==2.14.0 cryptography==43.0.3 fastapi==0.141.1`。注意两点：`cryptography` 须钉 43.0.3（51.0.1 无 Intel macOS wheel，源码构建依赖 crates 镜像可达）；旧 venv 另含 dbt 栈（dbt-core 1.12.5 等），如需本地跑 dbt 要另装。
 - **候选（不排期）**：
   - ① `runtimeMode.ts` 四个零消费者导出（`showStaticSamples`、`demoSnapshotAsOf`、`demoFlowSnapshotLabel`、`timestampPlaceholder`）与头注里的「静态演示记录」口径已无对应实现，可随下次前端改动清理。
-  - ② DESIGN.md §1–§14 历史章节是否迁到归档目录（现靠 `frontend.md` 入口的现行条款指引兜底）。
+  - ② DESIGN.md §1–§14 历史章节是否迁到归档目录——**已于 2026-12-05 完成归档拆分**（见该日条目）。
 
 ## 2026-11-26 dev 环境部署 coss ui 改造轮 · 已完成
 
@@ -134,8 +146,8 @@
 - 新增未排期观察：antd v6 Drawer 的存量 `width` 属性产生弃用提示，后续统一按已安装版本迁移为 `size` 并复核两档抽屉宽度/焦点；当前未见功能故障。其余深度测试、CI 扩容与 H4/H5 仍遵守逐批批准纪律。
 - 提交推送收口：用户已批准将本轮设计改造提交至 `origin/main`；提交前复跑类型检查、38 项测试、双 QA 和生产构建均通过。上述未排期事项状态不变，本次不执行远程部署。
 
-> **性质**：当前阶段（线上内测与功能快速迭代）主动延后的系统性工作，见
-> [AGENTS.md](../AGENTS.md)「项目阶段与工作重心」。本清单是唯一台账——工作中
+> **性质**：当前阶段（线上内测与功能快速迭代）主动延后的系统性工作，阶段纪律见
+> [AGENTS.md](../AGENTS.md)「约定」。本清单是唯一台账——工作中
 > 认为必要的深度测试、安全扫描、网络安全、生产加固事项记到这里，不排入
 > 当前迭代（用户明示除外）。
 >
@@ -282,3 +294,4 @@
 - 2026-11-26（dev 部署 coss ui 改造轮）：用户指示部署 dev。仅静态包替换（`f8284f0`，56 文件），服务端不动；三处 hash 一致、部署守卫与体积预算全过、dev 真实 ID 矩阵 95 项断言过（唯一失败项为存量缺 h1 两页之一，dev 全源无活连接所致）。磁盘 95% 挂账销账（现 4%）。`browser-smoke` 新增 `--settle`（默认 600ms 不变，已验证 mock 模式无回归）。
 - 2026-12-04（AGENTS.md 渐进式披露再审计）：对 `dbd9113` 的渐进式结构再审计，四个矛盾/缺口经裁决均取推荐项并落盘（演示开关口径按代码事实统一、命令以根为唯一来源、DESIGN.md 现行条款指引写在 frontend.md 入口、根命令补 platformctl 契约与三服务无 CI 说明）；纠正 `services.md` 租约键名并补两服务文档指针，`browser-smoke.mjs` 头部用法注释补齐（12-02 审计遗留项全部关闭）。根命令最终形态实跑五项全绿；实抓本机 quality-runner `.venv` 悬空（Homebrew python@3.13 被移除），两服务测试命令本机 127，/tmp 3.12 环境实测 53/74 通过。新增候选两项见文首同日条目。
 - 2026-12-04（镜像系统层 CVE · 已修）：推送后 CI 运行 47365139096 因 Trivy 新报 9 个 HIGH 失败（alpine 3.24.4 的 busybox / openssl），与推送内容无关；经用户裁决两个镜像都修——control-plane 与 mpi-service 的 Dockerfile 加 `apk upgrade --no-cache` 层，本机同版本 trivy 系统层实测 9 → 0。详见文首同日条目。
+- 2026-12-05（智能体指令文本审计 + 盲法消融）：按用户要求盘点全部面向智能体的文本并尽量换成可执行检查——`scripts/verify.sh` 与契约测试取代根文件的内联命令块，`qa/agent-invariants.mjs` 与两份架构边界测试承接 `docs/agents/` 的规则，CI 补三个服务的测试作业；随后做预登记的盲法消融（18 次隔离运行，A 完整 / B 仅领域 / C 仅最简根各 3 次，自动化 60 + 双模型盲评 40），三个单元均未过「中位数高出 2 分」门槛，`AGENTS.md` 收敛到 1,038 B、`docs/agents/` 三份删除、`DESIGN.md` 归档拆分。候选 ①（Kiro 历史日志移出仓库根）待裁决。
