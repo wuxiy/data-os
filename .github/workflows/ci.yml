@@ -157,9 +157,10 @@ jobs:
       - name: Test portal
         run: npx vitest run
 
-      - name: Verify mock boundaries and portal interactions
+      - name: Verify mock boundaries, agent invariants, and portal interactions
         run: |
           npm run qa:mock
+          npm run qa:invariants
           node qa/portal-interactions-smoke.mjs
 
       - name: Build portal
@@ -167,6 +168,64 @@ jobs:
 
       - name: Check bundle budget
         run: node qa/bundle-budget.mjs
+
+  mpi-service:
+    name: mpi-service tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Test mpi-service
+        run: mvn -B -ntp -f services/mpi-service/pom.xml test
+
+  ai-ready-service:
+    name: ai-ready-service tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Test ai-ready-service
+        run: |
+          python -m pip install --disable-pip-version-check \
+            pytest==8.3.4 httpx==0.28.1 PyYAML==6.0.2 PyMySQL==1.1.1 \
+            PyJWT[crypto]==2.14.0 fastapi==0.141.1 boto3==1.36.20 prometheus-client==0.21.1
+          (cd services/ai-ready-service && python -m pytest -q tests)
+
+  data-api:
+    name: data-api tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Test data-api
+        run: |
+          python -m pip install --disable-pip-version-check \
+            pytest==8.3.4 httpx==0.28.1 PyMySQL==1.1.1 \
+            PyJWT[crypto]==2.14.0 fastapi==0.141.1 boto3==1.36.20
+          (cd services/data-api && python -m pytest -q tests)
 
   deployment-manifests:
     name: validate production manifests
@@ -178,6 +237,9 @@ jobs:
 
       - name: Check whitespace errors
         run: git diff --check
+
+      - name: Validate the verify script contract
+        run: bash scripts/tests/verify-script-test.sh
 
       - name: Run clinical replay source contract smoke
         run: |

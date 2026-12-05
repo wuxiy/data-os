@@ -12,6 +12,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "qa:mock": "node qa/mock-audit.mjs",
+    "qa:invariants": "node qa/agent-invariants.mjs",
     "qa:browser": "node qa/browser-smoke.mjs",
     "test": "vitest run"
   },
