@@ -163,19 +163,20 @@
 
 补充运行的三次用时为 340.0, 495.9, 327.3 秒，说明最初的超时来自装置造成的 CPU 争用，而不是任务本身。标签后缀在 A、B、C 三条件都出现过（1/4、2/4、0/4），与条件无关，是模型的随机选择。
 
-## 9. 处置与待裁决
+## 9. 处置与用户裁决
 
 已处置：
 
 - `AGENTS.md` → 最简根；`docs/agents/` 三份删除；`DESIGN.md` 归档拆分；`CONTEXT.md` 保留为词汇表。
 - 指向「AGENTS.md「命令」」的文档改指 `scripts/verify.sh`（根与 `prototype/` 的 README、`deploy/production/README.md`、`docs/mock-production-readiness.md`、备忘台账）；`AIDataProductLifecycle` 的 Javadoc 不再指向已删文档。
-- 根 README 把 `tasks/` 标为历史记录；`.gitignore` 的 `node_modules/` 改为匹配任意层级（实验里有执行模型在仓库根直接跑测试）。
+- 根 README 文档地图里的 `tasks/` 条目随历史日志一并移除；`.gitignore` 的 `node_modules/` 改为匹配任意层级（实验里有执行模型在仓库根直接跑测试）。
 - `frontend.md` 的判断性内容没有另起新文档：其中多数已在代码注释里（`vite.config.ts`、各 qa 脚本头注、`structured-fields.tsx` 关于 TanStack Form 的注释）。鉴于 §8 的不确定性，实验装置里留了一份 4.5 KB 的精简稿草稿（去掉已机制化与复述代码的语句），**未经测试、未入库**；若想保留前端领域文档，应以它为候选并单独做一次对照。
 
-待用户裁决：
+用户裁决（2026-12-05）：
 
-- `tasks/todo.md`、`tasks/lessons.md`、`notes.md`、`task_plan.md`（约 172 KB 的 2026-08 历史日志）是否移出仓库根。建议移出：它们不被任何现行约定引用，实验里 3 次运行把它们当成活日志写入。
-- CI 的三个新作业与契约测试要在推送后才第一次真实运行（本机已按 CI 逐字命令验证通过）。
+- `tasks/todo.md`、`tasks/lessons.md`、`notes.md`、`task_plan.md`（约 172 KB 的 2026-08 历史日志）：**移除**。它们不被任何现行约定引用，实验里 3 次运行把它们当成活日志写入；历史提交里仍可取回。
+- 前端领域文档：**不保留**。`frontend.md` 维持删除，精简稿草稿不入库。
+- 改动已提交到 `main`，未推送；CI 的三个新作业与契约测试要在推送后才第一次真实运行（本机已按 CI 逐字命令验证通过）。
 
 ## 附录：预登记原文（运行前定稿，未改动）
 

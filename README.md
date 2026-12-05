@@ -93,7 +93,6 @@ npm run dev
 - `docs/validation/`：各 Gate 的验收证据归档。
 - `deploy/dev/`：不含密钥的开发环境 Compose 覆盖；生产基线见 `deploy/production/README.md`。
 - `prototype/README.md`：门户路由与数据说明；`DESIGN.md`：门户设计约定（只含现行条款：操作容器分工、业务语义、信息架构与可访问性、coss ui 组件基线；历史方案在 `docs/design/archive/`）。
-- `tasks/`：2026-08 的执行计划与复盘存档（`todo.md`、`lessons.md`），是历史记录而非现行约定；现行约定见 `AGENTS.md`。
 
 ## 许可证
 
