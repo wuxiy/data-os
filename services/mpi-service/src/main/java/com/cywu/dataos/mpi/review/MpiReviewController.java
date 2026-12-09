@@ -38,6 +38,12 @@ public class MpiReviewController {
         this.decisions = decisions;
     }
 
+    /**
+     * 复核任务分页列表。status 缺省 OPEN；q 是服务端关键词搜索（姓名/卡号/规则编号，
+     * 在双侧身份与匹配结果上过滤，口径见 {@link MpiReviewQueryService#candidates}）——
+     * 门户候选列表的搜索框经 q 过滤，不在前端过滤。
+     * page/size 缺省 1/20：page 下限 1，size 夹到 [1, 100]。
+     */
     @GetMapping("/candidates")
     public ResponseEntity<Map<String, Object>> candidates(
             @RequestParam(name = "status", required = false) String status,
