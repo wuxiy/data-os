@@ -1,5 +1,12 @@
 # 下一阶段备忘（深度测试 / 安全 / 生产加固）
 
+## 2026-12-09 mpi-service 镜像纳入 CI 扫描 · 已完成
+
+- **起因**：用户指示「mpi-service 增加 CI」。12-05 起 mpi-service 在 CI 里只有 `mvn test` 一个作业，镜像本身不构建、不扫描；12-04 条目记的「mpi-service 的依赖层仍无人扫描」自此不再成立。这是单项指示，不等于启动 H5 批次。
+- **改动**：`.github/workflows/ci.yml` 的 `mpi-service` 作业扩成与 control-plane 作业同构的五段——测试 → 打包（`-DskipTests package`）→ 镜像构建（`data-os-mpi-service:ci`，上下文 `services/mpi-service`）→ Trivy 门禁（与另两个镜像同一提交钉，`exit-code 1`、`ignore-unfixed`、`os,library`、`CRITICAL,HIGH`）→ SBOM（CycloneDX，产物名 `sbom-mpi-service`）；超时 15 → 20 分钟（control-plane 作业连同同样的扫描约 2 分 20 秒）。
+- **本机验证（到镜像为止）**：按 CI 同样的命令打包成功，产物名与 Dockerfile 复制的路径一致；`docker build` 构建成功，镜像仍以 `dataos` 运行、入口与健康检查不变；工作流 YAML 解析通过，新作业与 control-plane 作业逐步同构（扫描、SBOM、上传三步的 action 版本与参数完全一致）。
+- **本机没能验证的部分**：Trivy 与 SBOM 两步。拉取与 CI 同版本的 Trivy（v0.70.0）在 Docker Hub 与 ghcr.io 上都在同一层中途断开（`unexpected EOF`），本机也没有 syft。mpi 镜像的依赖层此前从未被扫描，首次结果以 CI 首跑为准。
+
 ## 2026-12-05 智能体指令文本审计 + 盲法消融 · 已完成
 
 - **做法**：盘点仓库里面向智能体的文本 → 能强制执行的规则转成脚本、检查、测试与 CI → 运行前预登记精简规则（SHA-256 `de51901e…`）→ 18 次隔离运行 → 按预登记规则删减。评分卡、泄露审计与预登记原文见 [docs/validation/agent-text-ablation-20261205.md](validation/agent-text-ablation-20261205.md)。
@@ -298,3 +305,4 @@
 - 2026-12-05（工具态清理）：按用户指示删除仓库根目录未跟踪的 `.impeccable/`（2026-10-05 治理板块两轮 critique 的原始快照，共 2 个文件约 16 KB；发现项当时已全部修复，结论见上文 10-05 两条变更记录）；`.gitignore` 的忽略规则从 `prototype/.impeccable/` 改为任意层级的 `.impeccable/`，技能从根目录运行时不再显示为未跟踪。
 - 2026-12-09（文档同步审计 · 7 天窗口）：窗口内 8 个提交（12-04 至 12-05 的 `34a5c8a` 至 `54c20fc`）逐项对照代码、配置、CI 与文档，两项高置信差异当日修复。① `MpiReviewController` 的 `/candidates` 补端点契约注释（`q` 服务端搜索、`status` 缺省 OPEN、`page`/`size` 缺省 1/20 与夹取范围）：`05aa7d1` 把这份契约写进 `docs/agents/services.md`，次日 `c0bdc67` 随消融删掉了该文件；搜索语义本身一直在 `MpiReviewQueryService` 的注释与 `MpiReviewApiTests` 里，缺的只是端点一层。② `docs/release-readiness-audit-20260806.md` 状态说明里指向 `tasks/todo.md` 的依据改为生产 README 与本备忘，并注明该日志已移除——`f522122` 删文件时只清了根 README 的文档地图，漏了正文里的这条。其余变更（`AGENTS.md` 与 `scripts/verify.sh` 的目标集、CI 三个新作业、`browser-smoke` 旗标、`DESIGN.md` 节号引用、两个镜像的 Dockerfile）核对自洽。教训：往一份文档里写修复之前先看它自己是否在删改窗口内；删除文档时除了文档地图，还要搜正文里把它当依据的活指针。
 - 2026-12-09（dev compose 的 mpi-service 构建块 · 已修）：`deploy/dev/docker-compose.yml` 里 mpi-service 的 `build:` 块上下文是仓库根（与本文件其余五个块一致），但它的 Dockerfile 复制的是服务相对的 `target/…jar`，按该块构建必然失败（`docker compose build mpi-service`：`/target/data-os-mpi-service-0.1.0-SNAPSHOT.jar: not found`）。改为 `context: ../../services/mpi-service` + `dockerfile: Dockerfile`，与 CI 的构建方式一致；Dockerfile 不动，保持与 control-plane 的 Dockerfile 同构。经 compose 实跑对照（退出码 1 → 0），产出的镜像与 CI 命令构建的逐层一致（只多 Compose 自己打的三个镜像标签）；构建前须先 `mvn package`，已在块上方注明。仓库内没有脚本调用这条构建路径，CI 也不校验 `build:` 块，所以此前没有任何门禁会暴露它；dev 侧实际如何产出 mpi 镜像未核实。候选（不排期）：给六个 `build:` 块加一道「Dockerfile 的 COPY 源须在上下文下可解析」的静态校验。
+- 2026-12-09（mpi-service 镜像纳入 CI 扫描）：按用户指示把 CI 的 `mpi-service` 作业扩成与 control-plane 作业同构的五段（测试、打包、镜像构建、Trivy 门禁、SBOM），mpi 镜像的依赖层自此进入 CI 扫描。本机验证做到镜像为止；Trivy 与 SBOM 两步因本机拉不下 Trivy（Docker Hub 与 ghcr.io 同一层中途断连）未能在本机复现，以 CI 首跑为准。详见文首同日条目。

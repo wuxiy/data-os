@@ -170,9 +170,9 @@ jobs:
         run: node qa/bundle-budget.mjs
 
   mpi-service:
-    name: mpi-service tests
+    name: mpi-service tests and image build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -186,6 +186,35 @@ jobs:
 
       - name: Test mpi-service
         run: mvn -B -ntp -f services/mpi-service/pom.xml test
+
+      - name: Package mpi-service
+        run: mvn -B -ntp -f services/mpi-service/pom.xml -DskipTests package
+
+      - name: Build mpi-service image
+        run: docker build --tag data-os-mpi-service:ci services/mpi-service
+
+      - name: Scan mpi-service image for high and critical CVEs
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: data-os-mpi-service:ci
+          format: table
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: os,library
+          severity: CRITICAL,HIGH
+
+      - name: Generate mpi-service SBOM
+        uses: anchore/sbom-action@v0
+        with:
+          image: data-os-mpi-service:ci
+          format: cyclonedx-json
+          output-file: sbom-mpi-service.cdx.json
+
+      - name: Upload mpi-service SBOM
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom-mpi-service
+          path: sbom-mpi-service.cdx.json
 
   ai-ready-service:
     name: ai-ready-service tests
