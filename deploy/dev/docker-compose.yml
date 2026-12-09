@@ -341,9 +341,11 @@ services:
   mpi-service:
     # 患者主索引独立服务（docs/mpi-g3-review-and-plan-20260819.md）。
     # G3.1 脚手架：无存储依赖；G3.2 起接入 PG data_os_mpi 与 Doris dataos_mpi。
+    # 构建上下文是服务目录而非仓库根（与本文件其余 build 块不同）：Dockerfile 复制的是
+    # target/ 下的 jar，须先 mvn package；与 CI 的构建方式一致。
     build:
-      context: ../..
-      dockerfile: services/mpi-service/Dockerfile
+      context: ../../services/mpi-service
+      dockerfile: Dockerfile
     image: ${DATAOS_MPI_IMAGE:-medical-platform/data-os-mpi-service:0.1.0-dev}
     environment:
       SERVER_PORT: 8080
