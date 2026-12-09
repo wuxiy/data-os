@@ -1,6 +1,6 @@
 # data-os 发布级产品全面审查报告
 
-> 状态说明：本文第 2—10 节是 Gate 0 实施前的发布基线快照，用于保留问题证据与后续范围，不代表当前工作树的即时状态。当前 Gate 0 已按 OIDC/JWT（不重复引入 Sa-Token）完成第一轮安全与生产收口；实现、验证和仍需进入 Gate 1 的边界以 [`tasks/todo.md`](../tasks/todo.md) 与 [`deploy/production/README.md`](../deploy/production/README.md) 为准。本文中已解决的 P0-01 至 P0-06 项应结合最新代码复核，P0-07/P0-08 及 Gate 1 业务能力仍然有效。
+> 状态说明：本文第 2—10 节是 Gate 0 实施前的发布基线快照，用于保留问题证据与后续范围，不代表当前工作树的即时状态。当前 Gate 0 已按 OIDC/JWT（不重复引入 Sa-Token）完成第一轮安全与生产收口；实现、验证和仍需进入 Gate 1 的边界以 [`deploy/production/README.md`](../deploy/production/README.md) 为准，未排期的安全/加固/深度测试事项见 [`deferred-hardening-backlog.md`](deferred-hardening-backlog.md)。本文原以 `tasks/todo.md` 为依据之一；该文件已于 2026-12-05 随根目录的 2026-08 历史日志移除，需要时从 git 历史取回。本文中已解决的 P0-01 至 P0-06 项应结合最新代码复核，P0-07/P0-08 及 Gate 1 业务能力仍然有效。
 
 Gate 0 已完成的对应项：控制面 OIDC/JWT 与 RBAC、可信租户上下文、凭据加密引用、来源网络/SSRF 策略、Flyway V1 基线、非 root 生产 Compose、OIDC PKCE 门户登录、Actuator/Prometheus、CI 测试与镜像/依赖扫描门禁。当前验证仍受本机 Docker daemon 未启动限制，镜像运行和 `promtool` 由 CI 执行；真实医院数据链路、MPI/MDM、OpenMetadata/Superset/DB-GPT 产品接入仍属于 Gate 1/2。
 
